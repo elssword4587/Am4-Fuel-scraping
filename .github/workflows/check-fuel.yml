@@ -1,0 +1,30 @@
+name: AM4 Fuel Monitor
+
+on:
+  schedule:
+    - cron: '*/30 * * * *' # Berjalan otomatis setiap 30 menit
+  workflow_dispatch: # Memungkinkan Anda memicu manual dari GitHub UI
+
+jobs:
+  check-and-dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-python: '3.10'
+
+      - name: Install Dependencies
+        run: |
+          pip install requests beautifulsoup4
+
+      - name: Run Fuel Checker Script
+        id: checker
+        env:
+          # Token GitHub bawaan untuk memicu workflow lain
+          GH_PAT: ${{ secrets.GITHUB_TOKEN }} 
+        run: python check_fuel.py
+        
